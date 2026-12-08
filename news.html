@@ -80,7 +80,10 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-6018MG4PQ9');
+  gtag('config', 'G-6018MG4PQ9', {
+    page_location: window.location.origin + window.location.pathname,
+    cookie_domain: 'portfolio.na0aaooq.com'
+  });
 </script>
 <body>
   <header class="site-header">

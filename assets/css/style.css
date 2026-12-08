@@ -1471,6 +1471,10 @@ section {
   margin: 0 auto;
 }
 
+.contact-intro .legal-list + p {
+  margin-top: 1.1em;
+}
+
 .form-group + .form-group {
   margin-top: 20px;
 }

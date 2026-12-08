@@ -81,7 +81,10 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
-  gtag('config', 'G-6018MG4PQ9');
+  gtag('config', 'G-6018MG4PQ9', {
+    page_location: window.location.origin + window.location.pathname,
+    cookie_domain: 'portfolio.na0aaooq.com'
+  });
 </script>
 <body class="en-contact-page">
   <div class="loading-overlay" id="loading-overlay" hidden>
@@ -182,6 +185,23 @@
 
         <div class="contact-intro card">
           <div class="card__body">
+            <h3>Before Sending an Inquiry</h3>
+            <p>To protect your privacy and that of others, please provide only the information necessary for handling your inquiry.</p>
+            <p>In particular, please avoid including the following information:</p>
+            <ul class="legal-list">
+              <li>Personal information unnecessary for handling your inquiry</li>
+              <li>Personal information about other individuals</li>
+              <li>Passwords or authentication credentials</li>
+              <li>Specific content of posts that caused you distress through harassment or abuse</li>
+              <li>Account information of individuals involved in harassment or abuse</li>
+              <li>Your own social media account information</li>
+              <li>Private information or screenshots of direct messages (DMs), replies, or similar communications</li>
+              <li>Detailed circumstances involving bullying, harassment, discrimination, workplaces, schools, or family matters</li>
+              <li>Sensitive information about health conditions, medical history, mental or physical distress, or suicidal thoughts</li>
+              <li>Confidential information belonging to your employer or organizations with which you are affiliated</li>
+            </ul>
+            <p>You do not need to describe distressing experiences or personal circumstances in detail when contacting us.</p>
+            <p>This form uses Google reCAPTCHA to prevent spam and bot abuse.</p>
             <p>
               Depending on the content of your message, it may take some time for me to reply.
             </p>
@@ -205,7 +225,7 @@
         <form class="contact-form card" id="contact-form" action="#" method="post" novalidate>
           <div class="form-group">
             <label for="name">
-              Name <span class="required">Required</span>
+              Name or Nickname <span class="required">Required</span>
             </label>
             <input
               type="text"
@@ -323,6 +343,9 @@
               </li>
               <li>
                 Depending on the content, I may not be able to respond to every inquiry.
+              </li>
+              <li>
+                We kindly ask that you refrain from contacting us for the primary purpose of sales or solicitation.
               </li>
               <li>
                 For product-related questions, a reply may take additional time depending on the topic.

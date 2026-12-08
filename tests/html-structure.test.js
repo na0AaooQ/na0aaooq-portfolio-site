@@ -511,15 +511,15 @@ test('Contact pages expose the work inquiry category and the backend allows its 
 for (const page of [
   {
     path: 'privacy.html',
-    updated: '最終更新日：2026年8月',
-    month: '2026年8月',
+    updated: '最終更新日：2026年12月',
+    month: '2026年12月',
     heading: '基本方針'
   },
   {
     path: 'en/privacy.html',
-    updated: 'Last updated: August 2026',
-    month: 'August 2026',
-    heading: '1. Basic Policy'
+    updated: 'Last updated: December 2026',
+    month: 'December 2026',
+    heading: 'Basic Policy'
   }
 ]) {
   test(`${page.path} shows the fixed policy update month before the first card heading`, () => {
@@ -530,7 +530,7 @@ for (const page of [
     assert.ok(firstCard, `${page.path} should include a policy card`);
     assert.equal(labels.length, 1, `${page.path} should include exactly one update label`);
     assert.equal(labels[0][1].replace(/<[^>]*>/g, '').trim(), page.updated);
-    assert.ok(labels[0][1].includes(`<time datetime="2026-08">${page.month}</time>`));
+    assert.ok(labels[0][1].includes(`<time datetime="2026-12">${page.month}</time>`));
     assert.match(
       firstCard[1],
       /^\s*<p class="legal-card__updated">[\s\S]*?<\/p>\s*<h2>/,
@@ -584,4 +584,210 @@ test('Products introduction paragraphs use the agreed Japanese and English wordi
       assert.equal(text, expectedText, `${page.path} should use the agreed ${className} text`);
     }
   }
+});
+
+test('GA4 configuration sanitizes page locations on all 18 pages without extra events', () => {
+  const vm = require('node:vm');
+  const cases = [
+    'https://portfolio.na0aaooq.com/',
+    'https://portfolio.na0aaooq.com/?example=one',
+    'https://portfolio.na0aaooq.com/en/?one=1&two=2',
+    'https://portfolio.na0aaooq.com/contact.html?test=%E6%97%A5%E6%9C%AC#part',
+    'https://portfolio.na0aaooq.com/en/contact.html?test=one#section'
+  ];
+  for (const page of HTML_PAGES.filter((item) => item.path !== '404.html')) {
+    const html = readHtml(page.path);
+    assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=G-6018MG4PQ9/g) || []).length, 1);
+    const script = html.match(/<script>\s*(window\.dataLayer[\s\S]*?)<\/script>/);
+    assert.ok(script, `${page.path}: GA4 inline configuration missing`);
+    for (const input of cases) {
+      const url = new URL(input);
+      const context = { window: { location: url } };
+      context.dataLayer = [];
+      context.window.dataLayer = context.dataLayer;
+      vm.runInNewContext(script[1], context);
+      assert.equal(context.dataLayer.length, 2);
+      const config = context.dataLayer[1];
+      assert.equal(config[0], 'config');
+      assert.equal(config[1], 'G-6018MG4PQ9');
+      assert.equal(config[2].page_location, url.origin + url.pathname);
+      assert.equal(config[2].cookie_domain, 'portfolio.na0aaooq.com');
+      assert.deepEqual(Object.keys(config[2]).sort(), ['cookie_domain', 'page_location']);
+      assert.equal(url.href, input);
+    }
+  }
+  assert.doesNotMatch(readHtml('404.html'), /googletagmanager\.com\/gtag\/js|gtag\(/);
+});
+
+test('Contact and Privacy pages contain the complete agreed inquiry notice before the form', () => {
+  const cases = [
+    {
+      files: ['privacy.html', 'contact.html'],
+      heading: 'お問い合わせ時のお願い',
+      intro:
+        '利用者様ご自身や第三者のプライバシーを守るため、お問い合わせへの対応に必要な範囲で情報をご記載ください。',
+      items: [
+        'お問い合わせ対応に不要な個人情報',
+        '第三者の個人情報',
+        'パスワードや認証情報',
+        '誹謗中傷等によって実際に傷ついた投稿の具体的な内容',
+        '誹謗中傷やハラスメント等に関係する相手のアカウント情報',
+        'ご自身のSNSアカウント情報',
+        'DM（ダイレクトメッセージ）やリプライ等の非公開情報やスクリーンショット',
+        'いじめ、ハラスメント、差別、職場・学校・家庭の詳しい事情',
+        '健康状態、病歴、心身の不調、希死念慮等に関するセンシティブな情報',
+        '所属企業や所属組織などの機密情報'
+      ],
+      end: 'お問い合わせの際に、つらい経験や個人的な事情を詳しく説明していただく必要はありません。'
+    },
+    {
+      files: ['en/privacy.html', 'en/contact.html'],
+      heading: 'Before Sending an Inquiry',
+      intro:
+        'To protect your privacy and that of others, please provide only the information necessary for handling your inquiry.',
+      items: [
+        'Personal information unnecessary for handling your inquiry',
+        'Personal information about other individuals',
+        'Passwords or authentication credentials',
+        'Specific content of posts that caused you distress through harassment or abuse',
+        'Account information of individuals involved in harassment or abuse',
+        'Your own social media account information',
+        'Private information or screenshots of direct messages (DMs), replies, or similar communications',
+        'Detailed circumstances involving bullying, harassment, discrimination, workplaces, schools, or family matters',
+        'Sensitive information about health conditions, medical history, mental or physical distress, or suicidal thoughts',
+        'Confidential information belonging to your employer or organizations with which you are affiliated'
+      ],
+      end: 'You do not need to describe distressing experiences or personal circumstances in detail when contacting us.'
+    }
+  ];
+  for (const item of cases) {
+    for (const file of item.files) {
+      const html = readHtml(file);
+      const section = html.slice(html.indexOf(item.heading));
+      const list = section.match(/<ul class="legal-list">([\s\S]*?)<\/ul>/);
+      assert.ok(list, `${file}: notice list missing`);
+      assert.deepEqual(
+        [...list[1].matchAll(/<li>(.*?)<\/li>/g)].map((match) => match[1]),
+        item.items
+      );
+      assert.ok(section.includes(item.intro));
+      assert.ok(section.includes(item.end));
+      if (file.endsWith('contact.html')) assert.ok(html.indexOf(item.end) < html.indexOf('<form '));
+    }
+  }
+});
+
+test('Privacy policies describe approved disclosure and inquiry retention', () => {
+  const japanese = readHtml('privacy.html');
+  const english = readHtml('en/privacy.html');
+  for (const phrase of [
+    '当サイトでは、個人情報の販売や、広告目的またはその他の商業目的での第三者への提供は行いません。',
+    '法令に基づく場合や、サイト運営に必要な範囲で外部サービスに情報の取り扱いを委託する場合等を除き、ご本人の同意なく個人情報を第三者に提供することはありません。',
+    'お問い合わせ対応に使用するメールシステムにて適切に管理します。',
+    '対応が終了し、受信日から180日を経過したお問い合わせ情報は、定期的に削除します。',
+    '法令等に基づき保存が必要な場合を除きます。',
+    '13歳未満',
+    '通常の保存期間を待たず',
+    'Google reCAPTCHA',
+    '2か月',
+    '重要な変更がある場合'
+  ])
+    assert.ok(japanese.includes(phrase), phrase);
+  for (const phrase of [
+    'This site does not sell personal information or disclose it to third parties for advertising or other commercial purposes.',
+    "Personal information will not be disclosed to third parties without the individual's consent, except where permitted or required by applicable law, or where external service providers process information as necessary for site operations.",
+    'appropriately managed in an email system used to handle inquiries',
+    'periodically deleted once the inquiry has been resolved and 180 days have passed since its receipt',
+    'except where retention is required by applicable law',
+    'children under 13',
+    'without waiting for the usual retention period',
+    'Google reCAPTCHA',
+    'two-month',
+    'Important changes will be announced'
+  ])
+    assert.ok(english.includes(phrase), phrase);
+  assert.doesNotMatch(japanese, /匿名的に収集|導入する予定|毎月上旬/);
+  assert.doesNotMatch(english, /early part of each month/i);
+  for (const html of [japanese, english]) assert.ok(html.includes('href="contact.html"'));
+});
+
+test('Disclaimer pages identify regions of availability', () => {
+  assert.ok(readHtml('disclaimer.html').includes('開発状況、運営状況、提供地域、その他の事情'));
+  assert.ok(readHtml('en/disclaimer.html').includes('availability, regions of availability'));
+});
+
+test('Privacy pages explain DNT, GPC, and third-party collection in order', () => {
+  const cases = [
+    {
+      path: 'privacy.html',
+      headings: [
+        'Google Analytics・Cookieについて',
+        'Do Not Track（DNT） および Global Privacy Control（GPC）について',
+        '外部サービスによる情報収集について',
+        'Google reCAPTCHAについて'
+      ],
+      phrases: [
+        '信号に応じてアクセス解析を停止する機能は設けていません',
+        'Google Analyticsオプトアウトアドオン',
+        '継続的に収集される場合があります',
+        '他のWebサイトやアプリで取得された情報と関連付けられる場合があります',
+        '広告目的でのサイト横断的な追跡を目的とした機能を利用していません'
+      ]
+    },
+    {
+      path: 'en/privacy.html',
+      headings: [
+        'Google Analytics and Cookies',
+        'Do Not Track (DNT) and Global Privacy Control (GPC)',
+        'Information Collection by Third-Party Services',
+        'Google reCAPTCHA'
+      ],
+      phrases: [
+        'does not implement functionality that disables analytics in response to',
+        'Google Analytics Opt-out Browser Add-on',
+        "visitors' browsing activities over time",
+        'associated with information collected through other websites or apps',
+        'does not use features intended for cross-site tracking for advertising purposes'
+      ]
+    }
+  ];
+  for (const item of cases) {
+    const html = readHtml(item.path);
+    const positions = item.headings.map((heading) => html.indexOf(`<h2>${heading}</h2>`));
+    assert.ok(positions.every((position) => position >= 0));
+    assert.ok(positions.every((position, index) => index === 0 || positions[index - 1] < position));
+    for (const phrase of item.phrases) assert.ok(html.includes(phrase), `${item.path}: ${phrase}`);
+    for (const url of [
+      'https://policies.google.com/privacy',
+      'https://policies.google.com/technologies/partner-sites',
+      'https://tools.google.com/dlpage/gaoptout'
+    ])
+      assert.ok(html.includes(url));
+  }
+});
+
+test('Contact name labels and inputs retain their accessible form attributes', () => {
+  const english = readHtml('en/contact.html');
+  const japanese = readHtml('contact.html');
+  assert.match(
+    english,
+    /<label for="name">\s*Name or Nickname\s*<span class="required">Required<\/span>\s*<\/label>/
+  );
+  assert.match(
+    japanese,
+    /<label for="name">お名前 \/ ハンドルネーム <span class="required">必須<\/span><\/label>/
+  );
+  for (const html of [english, japanese]) {
+    const input = html.match(/<input\b[^>]*\bid="name"[^>]*>/);
+    assert.ok(input);
+    for (const attribute of [
+      'type="text"',
+      'name="name"',
+      'autocomplete="name"',
+      'maxlength="100"',
+      'required'
+    ])
+      assert.ok(input[0].includes(attribute));
+  }
+  assert.ok(readHtml('en/privacy.html').includes('name or nickname'));
 });

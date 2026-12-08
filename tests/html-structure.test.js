@@ -683,7 +683,9 @@ test('Privacy policies describe approved disclosure and inquiry retention', () =
   for (const phrase of [
     '当サイトでは、個人情報の販売や、広告目的またはその他の商業目的での第三者への提供は行いません。',
     '法令に基づく場合や、サイト運営に必要な範囲で外部サービスに情報の取り扱いを委託する場合等を除き、ご本人の同意なく個人情報を第三者に提供することはありません。',
-    'お問い合わせへの対応が終了し、受信日から180日が経過した情報については、原則として毎月上旬に削除します。',
+    'お問い合わせ対応に使用するメールシステムにて適切に管理します。',
+    '対応が終了し、受信日から180日を経過したお問い合わせ情報は、定期的に削除します。',
+    '法令等に基づき保存が必要な場合を除きます。',
     '13歳未満',
     '通常の保存期間を待たず',
     'Google reCAPTCHA',
@@ -694,8 +696,9 @@ test('Privacy policies describe approved disclosure and inquiry retention', () =
   for (const phrase of [
     'This site does not sell personal information or disclose it to third parties for advertising or other commercial purposes.',
     "Personal information will not be disclosed to third parties without the individual's consent, except where permitted or required by applicable law, or where external service providers process information as necessary for site operations.",
-    'resolved and were received at least 180 days ago',
-    'early part of each month',
+    'appropriately managed in an email system used to handle inquiries',
+    'periodically deleted once the inquiry has been resolved and 180 days have passed since its receipt',
+    'except where retention is required by applicable law',
     'children under 13',
     'without waiting for the usual retention period',
     'Google reCAPTCHA',
@@ -703,11 +706,88 @@ test('Privacy policies describe approved disclosure and inquiry retention', () =
     'Important changes will be announced'
   ])
     assert.ok(english.includes(phrase), phrase);
-  assert.doesNotMatch(japanese, /匿名的に収集|導入する予定/);
+  assert.doesNotMatch(japanese, /匿名的に収集|導入する予定|毎月上旬/);
+  assert.doesNotMatch(english, /early part of each month/i);
   for (const html of [japanese, english]) assert.ok(html.includes('href="contact.html"'));
 });
 
 test('Disclaimer pages identify regions of availability', () => {
   assert.ok(readHtml('disclaimer.html').includes('開発状況、運営状況、提供地域、その他の事情'));
   assert.ok(readHtml('en/disclaimer.html').includes('availability, regions of availability'));
+});
+
+test('Privacy pages explain DNT, GPC, and third-party collection in order', () => {
+  const cases = [
+    {
+      path: 'privacy.html',
+      headings: [
+        'Google Analytics・Cookieについて',
+        'Do Not Track（DNT） および Global Privacy Control（GPC）について',
+        '外部サービスによる情報収集について',
+        'Google reCAPTCHAについて'
+      ],
+      phrases: [
+        '信号に応じてアクセス解析を停止する機能は設けていません',
+        'Google Analyticsオプトアウトアドオン',
+        '継続的に収集される場合があります',
+        '他のWebサイトやアプリで取得された情報と関連付けられる場合があります',
+        '広告目的でのサイト横断的な追跡を目的とした機能を利用していません'
+      ]
+    },
+    {
+      path: 'en/privacy.html',
+      headings: [
+        'Google Analytics and Cookies',
+        'Do Not Track (DNT) and Global Privacy Control (GPC)',
+        'Information Collection by Third-Party Services',
+        'Google reCAPTCHA'
+      ],
+      phrases: [
+        'does not implement functionality that disables analytics in response to',
+        'Google Analytics Opt-out Browser Add-on',
+        "visitors' browsing activities over time",
+        'associated with information collected through other websites or apps',
+        'does not use features intended for cross-site tracking for advertising purposes'
+      ]
+    }
+  ];
+  for (const item of cases) {
+    const html = readHtml(item.path);
+    const positions = item.headings.map((heading) => html.indexOf(`<h2>${heading}</h2>`));
+    assert.ok(positions.every((position) => position >= 0));
+    assert.ok(positions.every((position, index) => index === 0 || positions[index - 1] < position));
+    for (const phrase of item.phrases) assert.ok(html.includes(phrase), `${item.path}: ${phrase}`);
+    for (const url of [
+      'https://policies.google.com/privacy',
+      'https://policies.google.com/technologies/partner-sites',
+      'https://tools.google.com/dlpage/gaoptout'
+    ])
+      assert.ok(html.includes(url));
+  }
+});
+
+test('Contact name labels and inputs retain their accessible form attributes', () => {
+  const english = readHtml('en/contact.html');
+  const japanese = readHtml('contact.html');
+  assert.match(
+    english,
+    /<label for="name">\s*Name or Nickname\s*<span class="required">Required<\/span>\s*<\/label>/
+  );
+  assert.match(
+    japanese,
+    /<label for="name">お名前 \/ ハンドルネーム <span class="required">必須<\/span><\/label>/
+  );
+  for (const html of [english, japanese]) {
+    const input = html.match(/<input\b[^>]*\bid="name"[^>]*>/);
+    assert.ok(input);
+    for (const attribute of [
+      'type="text"',
+      'name="name"',
+      'autocomplete="name"',
+      'maxlength="100"',
+      'required'
+    ])
+      assert.ok(input[0].includes(attribute));
+  }
+  assert.ok(readHtml('en/privacy.html').includes('name or nickname'));
 });

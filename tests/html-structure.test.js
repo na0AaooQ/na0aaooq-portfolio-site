@@ -586,7 +586,7 @@ test('Products introduction paragraphs use the agreed Japanese and English wordi
   }
 });
 
-test('GA4 configuration sanitizes page locations on all 18 pages without extra events', () => {
+test('GA4 configuration sanitizes page locations and referrers on all 18 pages without extra events', () => {
   const vm = require('node:vm');
   const cases = [
     'https://portfolio.na0aaooq.com/',
@@ -595,25 +595,64 @@ test('GA4 configuration sanitizes page locations on all 18 pages without extra e
     'https://portfolio.na0aaooq.com/contact.html?test=%E6%97%A5%E6%9C%AC#part',
     'https://portfolio.na0aaooq.com/en/contact.html?test=one#section'
   ];
+  const referrers = [
+    ['https://portfolio.na0aaooq.com/contact.html', 'https://portfolio.na0aaooq.com/contact.html'],
+    [
+      'https://portfolio.na0aaooq.com/contact.html?privacy_test=D2_QUERY_JA',
+      'https://portfolio.na0aaooq.com/contact.html'
+    ],
+    [
+      'https://portfolio.na0aaooq.com/contact.html#test',
+      'https://portfolio.na0aaooq.com/contact.html'
+    ],
+    [
+      'https://portfolio.na0aaooq.com/en/contact.html?privacy_test=D2_QUERY_EN#test',
+      'https://portfolio.na0aaooq.com/en/contact.html'
+    ],
+    ['', ''],
+    ['not a valid URL', ''],
+    ['about:blank', ''],
+    ['file:///tmp/example', ''],
+    ['https://example.com/path?privacy_test=TEST#fragment', 'https://example.com/path'],
+    ['http://example.com/path?privacy_test=TEST', 'http://example.com/path']
+  ];
   for (const page of HTML_PAGES.filter((item) => item.path !== '404.html')) {
     const html = readHtml(page.path);
     assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=G-6018MG4PQ9/g) || []).length, 1);
+    assert.equal(
+      (html.match(/\bgtag\s*\(\s*['"]config['"]/g) || []).length,
+      1,
+      `${page.path}: GA4 config should occur once across the page`
+    );
+    assert.doesNotMatch(
+      html,
+      /\bgtag\s*\(\s*['"]event['"]/,
+      `${page.path}: custom GA4 events should not be present`
+    );
     const script = html.match(/<script>\s*(window\.dataLayer[\s\S]*?)<\/script>/);
     assert.ok(script, `${page.path}: GA4 inline configuration missing`);
-    for (const input of cases) {
-      const url = new URL(input);
-      const context = { window: { location: url } };
-      context.dataLayer = [];
-      context.window.dataLayer = context.dataLayer;
-      vm.runInNewContext(script[1], context);
-      assert.equal(context.dataLayer.length, 2);
-      const config = context.dataLayer[1];
-      assert.equal(config[0], 'config');
-      assert.equal(config[1], 'G-6018MG4PQ9');
-      assert.equal(config[2].page_location, url.origin + url.pathname);
-      assert.equal(config[2].cookie_domain, 'portfolio.na0aaooq.com');
-      assert.deepEqual(Object.keys(config[2]).sort(), ['cookie_domain', 'page_location']);
-      assert.equal(url.href, input);
+    for (const [referrer, expectedReferrer] of referrers) {
+      for (const input of cases) {
+        const url = new URL(input);
+        const context = { window: { location: url }, document: { referrer }, URL };
+        context.dataLayer = [];
+        context.window.dataLayer = context.dataLayer;
+        vm.runInNewContext(script[1], context);
+        assert.equal(context.dataLayer.length, 2);
+        assert.equal(context.dataLayer[0][0], 'js');
+        const config = context.dataLayer[1];
+        assert.equal(config[0], 'config');
+        assert.equal(config[1], 'G-6018MG4PQ9');
+        assert.equal(config[2].page_location, url.origin + url.pathname);
+        assert.equal(config[2].cookie_domain, 'portfolio.na0aaooq.com');
+        assert.equal(config[2].page_referrer, expectedReferrer, `${page.path}: ${referrer}`);
+        assert.deepEqual(Object.keys(config[2]).sort(), [
+          'cookie_domain',
+          'page_location',
+          'page_referrer'
+        ]);
+        assert.equal(url.href, input);
+      }
     }
   }
   assert.doesNotMatch(readHtml('404.html'), /googletagmanager\.com\/gtag\/js|gtag\(/);
@@ -706,6 +745,28 @@ test('Privacy policies describe approved disclosure and inquiry retention', () =
     'Important changes will be announced'
   ])
     assert.ok(english.includes(phrase), phrase);
+  assert.ok(
+    japanese.includes(
+      'GA4のCookieの有効期限は2か月に設定しています。ただし、Cookieの種類や当サイトの利用状況等によっては、有効期限が更新・延長される場合があります。'
+    )
+  );
+  assert.ok(
+    english.includes(
+      'GA4 cookies are configured to expire after two months. However, their expiration dates may be updated or extended depending on the type of cookie, how the site is used, and other factors.'
+    )
+  );
+  assert.doesNotMatch(japanese, /再訪問によって延長しない/);
+  assert.doesNotMatch(english, /without extending the expiration on return visits/);
+  assert.ok(
+    japanese.includes(
+      'GA4のイベントデータとユーザーデータの保持期間はそれぞれ2か月に設定しています。'
+    )
+  );
+  assert.ok(
+    english.includes(
+      'GA4 event data and user data are each configured for a two-month retention period'
+    )
+  );
   assert.doesNotMatch(japanese, /匿名的に収集|導入する予定|毎月上旬/);
   assert.doesNotMatch(english, /early part of each month/i);
   for (const html of [japanese, english]) assert.ok(html.includes('href="contact.html"'));

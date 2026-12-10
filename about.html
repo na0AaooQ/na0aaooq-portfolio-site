@@ -105,8 +105,21 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
+  let sanitizedReferrer = '';
+  if (document.referrer) {
+    try {
+      const referrerUrl = new URL(document.referrer);
+      if (referrerUrl.protocol === 'https:' || referrerUrl.protocol === 'http:') {
+        sanitizedReferrer = referrerUrl.origin + referrerUrl.pathname;
+      }
+    } catch {
+      // Do not use the original referrer if parsing fails.
+    }
+  }
+
   gtag('config', 'G-6018MG4PQ9', {
     page_location: window.location.origin + window.location.pathname,
+    page_referrer: sanitizedReferrer,
     cookie_domain: 'portfolio.na0aaooq.com'
   });
 </script>

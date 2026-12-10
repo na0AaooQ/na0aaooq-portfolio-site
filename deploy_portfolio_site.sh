@@ -32,6 +32,7 @@ if [ -d "${BASE_DIR}" ] ; then
     --exclude "package.json" \
     --exclude "package-lock.json" \
     --exclude "tests/*" \
+    --exclude "docs/*" \
     --exclude ".git/*" \
     --exclude ".env.example" \
     --exclude ".env" \
@@ -59,6 +60,7 @@ if [ -d "${BASE_DIR}" ] ; then
         --exclude "package.json" \
         --exclude "package-lock.json" \
         --exclude "tests/*" \
+        --exclude "docs/*" \
         --exclude ".git/*" \
         --exclude ".env.example" \
         --exclude ".env" \

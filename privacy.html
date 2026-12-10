@@ -80,8 +80,21 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
+  let sanitizedReferrer = '';
+  if (document.referrer) {
+    try {
+      const referrerUrl = new URL(document.referrer);
+      if (referrerUrl.protocol === 'https:' || referrerUrl.protocol === 'http:') {
+        sanitizedReferrer = referrerUrl.origin + referrerUrl.pathname;
+      }
+    } catch {
+      // Do not use the original referrer if parsing fails.
+    }
+  }
+
   gtag('config', 'G-6018MG4PQ9', {
     page_location: window.location.origin + window.location.pathname,
+    page_referrer: sanitizedReferrer,
     cookie_domain: 'portfolio.na0aaooq.com'
   });
 </script>
@@ -187,7 +200,7 @@
             <p>当サイトは、利用状況の把握と改善のためGoogle Analytics 4（GA4）を利用し、Cookie等を使用する場合があります。閲覧ページ、閲覧日時、参照元、利用環境、Cookie等に関連する識別子などが解析に使用される場合があり、通信時にはIPアドレスが処理される場合があります。</p>
             <p>運営者は、アクセス解析情報によって特定の個人を直接識別することを目的としていません。フォームに入力されたお名前、メールアドレス、お問い合わせ本文等をGA4に送信する目的の実装は行っていません。</p>
             <p>Google Ads等との広告連携、Googleシグナルおよび広告パーソナライズは使用していません。GA4のイベントデータとユーザーデータの保持期間はそれぞれ2か月に設定しています。集計済みレポートの保持はこれらと異なります。</p>
-            <p>GA4のCookieの有効期限は2か月に設定し、再訪問によって延長しない方式を採用しています。Cookieはブラウザの設定等で管理できます。詳細は<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a>、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleのサービスを使用するサイトやアプリから収集した情報の使用</a>、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">Google Analyticsオプトアウト</a>をご確認ください。</p>
+            <p>GA4のCookieの有効期限は2か月に設定しています。ただし、Cookieの種類や当サイトの利用状況等によっては、有効期限が更新・延長される場合があります。Cookieはブラウザの設定等で管理できます。詳細は<a href="https://policies.google.com/privacy?hl=ja" target="_blank" rel="noopener noreferrer">Googleのプライバシーポリシー</a>、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener noreferrer">Googleのサービスを使用するサイトやアプリから収集した情報の使用</a>、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener noreferrer">Google Analyticsオプトアウト</a>をご確認ください。</p>
           </article>
 
           <article class="card legal-card">

@@ -81,8 +81,21 @@
   function gtag(){dataLayer.push(arguments);}
   gtag("js", new Date());
 
+  let sanitizedReferrer = '';
+  if (document.referrer) {
+    try {
+      const referrerUrl = new URL(document.referrer);
+      if (referrerUrl.protocol === 'https:' || referrerUrl.protocol === 'http:') {
+        sanitizedReferrer = referrerUrl.origin + referrerUrl.pathname;
+      }
+    } catch {
+      // Do not use the original referrer if parsing fails.
+    }
+  }
+
   gtag('config', 'G-6018MG4PQ9', {
     page_location: window.location.origin + window.location.pathname,
+    page_referrer: sanitizedReferrer,
     cookie_domain: 'portfolio.na0aaooq.com'
   });
 </script>
@@ -202,7 +215,7 @@
             <p>This site uses Google Analytics 4 (GA4) to understand and improve site usage and may use cookies or similar technologies. Analytics may use pages viewed, viewing times, referral sources, device or browser environment, and identifiers associated with cookies or similar technologies. IP addresses may be processed during communication.</p>
             <p>The site operator does not intend to directly identify individuals through analytics information. The site is not designed to send names, email addresses, inquiry messages, or similar form inputs to GA4.</p>
             <p>Advertising integrations such as Google Ads, Google Signals, and advertising personalization are not used. GA4 event data and user data are each configured for a two-month retention period; retention of aggregated reports is different.</p>
-            <p>GA4 cookies are configured to expire after two months without extending the expiration on return visits. You can manage cookies through your browser settings. See <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>, <a href="https://policies.google.com/technologies/partner-sites?hl=en" target="_blank" rel="noopener noreferrer">how Google uses information from sites or apps that use its services</a>, and the <a href="https://tools.google.com/dlpage/gaoptout?hl=en" target="_blank" rel="noopener noreferrer">Google Analytics opt-out</a>.</p>
+            <p>GA4 cookies are configured to expire after two months. However, their expiration dates may be updated or extended depending on the type of cookie, how the site is used, and other factors. You can manage cookies through your browser settings. See <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>, <a href="https://policies.google.com/technologies/partner-sites?hl=en" target="_blank" rel="noopener noreferrer">how Google uses information from sites or apps that use its services</a>, and the <a href="https://tools.google.com/dlpage/gaoptout?hl=en" target="_blank" rel="noopener noreferrer">Google Analytics opt-out</a>.</p>
           </article>
 
           <article class="card legal-card">

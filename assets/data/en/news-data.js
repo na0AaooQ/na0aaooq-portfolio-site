@@ -1,10 +1,10 @@
 window.NEWS_ITEMS = [
     {
-        id: "20261211-portfolio-privacy-update",
-        date: "2026-12-11",
+        id: "20261212-portfolio-privacy-update",
+        date: "2026-12-12",
         title: "Updated the Privacy Policy, Contact page, and related information",
         summary: "To help visitors use this portfolio website with greater peace of mind, the Privacy Policy has been updated to clarify how inquiry information is managed and deleted, as well as how website analytics are used. Additional guidance has been added to the Contact page to help protect the privacy of visitors and others. Improvements have also been made to privacy protection in website analytics, and the Disclaimer has been updated.",
-        url: "/en/news.html#20261211-portfolio-privacy-update",
+        url: "/en/news.html#20261212-portfolio-privacy-update",
         relatedUrl: "privacy.html",
         relatedLabel: "View Privacy Policy",
         published: true

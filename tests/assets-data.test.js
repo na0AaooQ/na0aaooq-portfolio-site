@@ -258,16 +258,16 @@ test('English news data has required fields and local references', () => {
   assertNewsItems(newsItems);
 });
 
-test('Japanese and English news data include the 2026-12-11 privacy update', () => {
+test('Japanese and English news data include the 2026-12-12 privacy update', () => {
   const japaneseNews = loadWindowArray('assets/data/news-data.js', 'NEWS_ITEMS');
   const englishNews = loadWindowArray('assets/data/en/news-data.js', 'NEWS_ITEMS');
-  const id = '20261211-portfolio-privacy-update';
+  const id = '20261212-portfolio-privacy-update';
   const japaneseUpdate = japaneseNews.find((item) => item.id === id);
   const englishUpdate = englishNews.find((item) => item.id === id);
 
   assert.deepEqual(JSON.parse(JSON.stringify(japaneseUpdate)), {
     id,
-    date: '2026-12-11',
+    date: '2026-12-12',
     title: 'プライバシーポリシーおよびお問い合わせページ等を更新しました',
     summary:
       'ポートフォリオサイトをより安心してご利用いただけるよう、プライバシーポリシーを更新し、お問い合わせ情報の管理・削除方針やアクセス解析に関する説明を明確にしました。あわせて、利用者様ご自身や第三者のプライバシーを守るため、お問い合わせページに注意事項を追加しました。また、アクセス解析におけるプライバシー保護の改善と、免責事項の更新を行いました。',
@@ -278,7 +278,7 @@ test('Japanese and English news data include the 2026-12-11 privacy update', () 
   });
   assert.deepEqual(JSON.parse(JSON.stringify(englishUpdate)), {
     id,
-    date: '2026-12-11',
+    date: '2026-12-12',
     title: 'Updated the Privacy Policy, Contact page, and related information',
     summary:
       'To help visitors use this portfolio website with greater peace of mind, the Privacy Policy has been updated to clarify how inquiry information is managed and deleted, as well as how website analytics are used. Additional guidance has been added to the Contact page to help protect the privacy of visitors and others. Improvements have also been made to privacy protection in website analytics, and the Disclaimer has been updated.',

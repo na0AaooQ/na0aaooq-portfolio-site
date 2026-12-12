@@ -1,5 +1,15 @@
 window.NEWS_ITEMS = [
     {
+        id: "20261212-portfolio-privacy-update",
+        date: "2026-12-12",
+        title: "プライバシーポリシーおよびお問い合わせページ等を更新しました",
+        summary: "ポートフォリオサイトをより安心してご利用いただけるよう、プライバシーポリシーを更新し、お問い合わせ情報の管理・削除方針やアクセス解析に関する説明を明確にしました。あわせて、利用者様ご自身や第三者のプライバシーを守るため、お問い合わせページに注意事項を追加しました。また、アクセス解析におけるプライバシー保護の改善と、免責事項の更新を行いました。",
+        url: "/news.html#20261212-portfolio-privacy-update",
+        relatedUrl: "privacy.html",
+        relatedLabel: "プライバシーポリシーを見る",
+        published: true
+    },
+    {
         id: "20260921-portfolio-products-and-business-policy-update",
         date: "2026-09-21",
         title: "「プロダクト一覧」に対応テーマによる絞り込みを追加し、事業姿勢と掲載情報を更新しました",

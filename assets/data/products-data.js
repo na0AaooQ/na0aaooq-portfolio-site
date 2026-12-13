@@ -53,6 +53,9 @@ window.PRODUCT_ITEMS = [
         externalUrl: "https://portfolio.na0aaooq.com/",
         imageSrc: "assets/img/products/na0AaooQ-portfolio-site-thumb.png",
         imageAlt: "ポートフォリオサイトの画面イメージ",
+        videoUrl: "https://youtu.be/zd9fh-7UpO0?si=pvbB42Q5etVJMFnq",
+        videoLabel: "サービス紹介動画を見る",
+        videoTargetBlank: true,
         featured: true,
         published: true
     },

@@ -1,5 +1,15 @@
 window.NEWS_ITEMS = [
     {
+        id: "20261213-portfolio-products-update",
+        date: "2026-12-13",
+        title: "「プロダクト一覧」の「ことばうけみまもり」「がぞうみまもり」等のサービス紹介動画を更新しました",
+        summary: "「プロダクト一覧」の「ことばうけみまもり」「がぞうみまもり」のサービス紹介動画を最新版に更新しました。「ポートフォリオサイト」にサービス紹介動画を追加しました。",
+        url: "/news.html#20261213-portfolio-products-update",
+        relatedUrl: "products.html",
+        relatedLabel: "プロダクト一覧ページを見る",
+        published: true
+    },
+    {
         id: "20261212-portfolio-privacy-update",
         date: "2026-12-12",
         title: "プライバシーポリシーおよびお問い合わせページ等を更新しました",

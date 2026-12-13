@@ -1,5 +1,15 @@
 window.NEWS_ITEMS = [
     {
+        id: "20261213-portfolio-products-update",
+        date: "2026-12-13",
+        title: "Updated ”Kotoba Uke Mimamori and Gazou Mimamori etc.” to the service video links.",
+        summary: "Updated links to service introduction videos for “Kotoba Uke Mimamori and Gazou Mimamori and portfolio website.“",
+        url: "/en/news.html#20261213-portfolio-products-update",
+        relatedUrl: "products.html",
+        relatedLabel: "View related page",
+        published: true
+    },
+    {
         id: "20261212-portfolio-privacy-update",
         date: "2026-12-12",
         title: "Updated the Privacy Policy, Contact page, and related information",

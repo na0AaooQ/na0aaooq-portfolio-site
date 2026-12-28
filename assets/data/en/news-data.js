@@ -1,5 +1,15 @@
 window.NEWS_ITEMS = [
     {
+        id: "20261228-portfolio-kokoro-update",
+        date: "2026-12-28",
+        title: "Added a video introducing the vision of Kokoro Mimamori and updated the Products page",
+        summary: "We have added a video introducing the vision of Kokoro Mimamori and the society we aim to help create. We also updated the introduction to Kokoro Mimamori-kun, added the BETA version of Comment Mimamori Live to the Products page, and updated the name and description of the existing Comment Mimamori product.",
+        url: "/en/news.html#20261228-portfolio-kokoro-update",
+        relatedUrl: "products.html",
+        relatedLabel: "View Products page",
+        published: true
+    },
+    {
         id: "20261213-portfolio-products-update",
         date: "2026-12-13",
         title: "Updated ”Kotoba Uke Mimamori and Gazou Mimamori etc.” to the service video links.",

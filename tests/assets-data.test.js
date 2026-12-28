@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { getFilteredProductItems } = require('../assets/products.js');
 
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -64,6 +65,7 @@ const EXPECTED_PRODUCT_THEME_ASSIGNMENTS = {
   'na0AaooQ-portfolio-site': ['other'],
   'kotoba-uke-mimamori': ['abusive-language', 'emotional-support'],
   'madoguchi-mimamori': ['official-information-access'],
+  'youtube-comment-mimamori-live': ['abusive-language', 'emotional-support'],
   'youtube-comment-mimamori': ['abusive-language', 'emotional-support'],
   'kotoba-abuse-support': ['abusive-language', 'emotional-support'],
   'workplace-1on1-harassment-protect': ['harassment', 'abusive-language'],
@@ -258,6 +260,41 @@ test('English news data has required fields and local references', () => {
   assertNewsItems(newsItems);
 });
 
+test('Japanese and English news data each contain the agreed Kokoro Mimamori update', () => {
+  const id = '20261228-portfolio-kokoro-update';
+  const common = {
+    id,
+    date: '2026-12-28',
+    relatedUrl: 'products.html',
+    published: true
+  };
+  const expectedNews = {
+    'assets/data/news-data.js': {
+      ...common,
+      title: '「こころみまもり」の理念紹介動画を追加し、プロダクト一覧を更新しました',
+      summary:
+        '「こころみまもり」の目指す社会や理念をご紹介する動画を追加しました。あわせて、「こころみまもりくん」の紹介文を更新し、「プロダクト一覧」に「こめんとみまもり Live」のBETA版を追加しました。また、既存の「こめんとみまもり」の名称と紹介内容を更新しました。',
+      url: '/news.html#' + id,
+      relatedLabel: 'プロダクト一覧ページを見る'
+    },
+    'assets/data/en/news-data.js': {
+      ...common,
+      title:
+        'Added a video introducing the vision of Kokoro Mimamori and updated the Products page',
+      summary:
+        'We have added a video introducing the vision of Kokoro Mimamori and the society we aim to help create. We also updated the introduction to Kokoro Mimamori-kun, added the BETA version of Comment Mimamori Live to the Products page, and updated the name and description of the existing Comment Mimamori product.',
+      url: '/en/news.html#' + id,
+      relatedLabel: 'View Products page'
+    }
+  };
+
+  for (const [file, expected] of Object.entries(expectedNews)) {
+    const news = loadWindowArray(file, 'NEWS_ITEMS');
+    const updates = news.filter((item) => item.id === id);
+    assert.deepEqual(JSON.parse(JSON.stringify(updates)), [expected], file);
+  }
+});
+
 test('Japanese and English news data include the 2026-12-12 privacy update', () => {
   const japaneseNews = loadWindowArray('assets/data/news-data.js', 'NEWS_ITEMS');
   const englishNews = loadWindowArray('assets/data/en/news-data.js', 'NEWS_ITEMS');
@@ -427,4 +464,136 @@ test('product data has required fields and aligned Japanese/English ids', () => 
     sortedIds(japaneseProducts),
     'Japanese and English product ids should stay aligned'
   );
+});
+
+test('Comment Mimamori Live uses the agreed unlisted beta data in both languages', () => {
+  const id = 'youtube-comment-mimamori-live';
+  const image = 'assets/img/products/comment-mimamori-live-thumb.png';
+  const common = {
+    id,
+    sortOrder: 43,
+    themes: ['abusive-language', 'emotional-support'],
+    detailUrl: 'products.html#' + id,
+    infoTargetBlank: true,
+    videoUrl: 'https://youtu.be/VtL_kdG78VE?si=qpXtwCXevVbC1Qqq',
+    videoTargetBlank: true,
+    externalUrl:
+      'https://chromewebstore.google.com/detail/nokcioihdchjidpiikdccjjjhekfhecl?utm_source=item-share-cb',
+    featured: true,
+    published: true
+  };
+  const expectedProducts = {
+    'assets/data/products-data.js': {
+      ...common,
+      status: 'BETA版・限定公開',
+      name: 'こめんとみまもり Live',
+      catch: '配信コメント安心フィルター',
+      description:
+        '配信者さま、そしてリスナーのみなさまの心を守るためのGoogle Chrome拡張機能です。YouTube上の心に負荷がかかる可能性のあるコメントに対してワンクッションを表示し、内容を見るかどうかを利用者様ご自身で選択できるようにするプロダクトです。現在は日本国内向けにBETA版を限定公開しています。',
+      infoUrl: 'https://commentlive.kokoromimamori.na0aaooq.com/about.html',
+      infoLabel: '紹介ページを見る',
+      videoLabel: 'サービス紹介動画を見る',
+      imageSrc: image,
+      imageAlt: 'こめんとみまもり Liveのアイコン画像'
+    },
+    'assets/data/en/products-data.js': {
+      ...common,
+      status: 'Unlisted Beta',
+      name: 'Comment Mimamori Live',
+      catch: 'Streaming comment safety filter',
+      description:
+        'A Google Chrome extension designed to protect the hearts of streamers and their viewers. It provides a gentle pause before reading YouTube comments that may cause emotional distress, allowing users to choose whether to view the content. The BETA version is currently available in Japan as an unlisted extension on the Chrome Web Store.',
+      infoUrl: 'https://commentlive.kokoromimamori.na0aaooq.com/en/about.html',
+      infoLabel: 'View introduction page',
+      videoLabel: 'Watch service video',
+      imageSrc: '../' + image,
+      imageAlt: 'Icon image for Comment Mimamori Live'
+    }
+  };
+  const themes = loadWindowArray('assets/data/product-themes.js', 'PRODUCT_THEMES');
+
+  for (const [file, expected] of Object.entries(expectedProducts)) {
+    const products = loadWindowArray(file, 'PRODUCT_ITEMS');
+    const live = products.filter((item) => item.id === id);
+    assert.deepEqual(JSON.parse(JSON.stringify(live)), [expected], file);
+
+    for (const themeId of common.themes) {
+      const filtered = getFilteredProductItems(products, themeId, themes);
+      assert.equal(filtered.filter((item) => item.id === id).length, 1, file);
+    }
+  }
+
+  assert.ok(fs.statSync(path.join(ROOT_DIR, image)).isFile());
+});
+
+test('Comment Mimamori Analytics keeps its existing ID and references with the updated copy', () => {
+  const id = 'youtube-comment-mimamori';
+  const common = {
+    id,
+    sortOrder: 45,
+    themes: ['abusive-language', 'emotional-support'],
+    detailUrl: 'products.html#' + id,
+    infoTargetBlank: true,
+    videoUrl: 'https://youtu.be/Ty06yQZluHI?si=YT0ui0kXXv1oQK9Y',
+    videoTargetBlank: true,
+    featured: true,
+    published: true
+  };
+  const expectedProducts = {
+    'assets/data/products-data.js': {
+      ...common,
+      status: '開発休止中',
+      name: '(仮) こめんとみまもり Analytics',
+      catch: '配信コメント管理機能',
+      description:
+        '「人が孤独で壊れにくい社会」を支える、配信者さま（YouTuberさま、VTuberさま）、そしてファンのみなさまの心を守るプロダクトです。YouTubeコメントに不意に投稿される誹謗中傷や攻撃的なコメントについて、システムがうけとめ、フィルタリングして表示したり、コメント状況を分析・管理したりするためのプロダクトです。現在は「こめんとみまもり Live」の開発・提供を優先しているため、本プロダクトの開発を一時休止しています。',
+      infoUrl: 'assets/pdf/comment-mimamori-introduction.pdf',
+      infoLabel: '紹介資料を見る',
+      videoLabel: 'サービス紹介動画を見る',
+      externalUrl: 'https://comment.kokoromimamori.na0aaooq.com?lang=ja',
+      imageSrc: 'assets/img/products/youtube-comment-mimamori-thumb.png',
+      imageAlt: 'こめんとみまもりの管理画面イメージ'
+    },
+    'assets/data/en/products-data.js': {
+      ...common,
+      status: 'Development Paused',
+      name: '(Working title) Comment Mimamori Analytics',
+      catch: 'Streaming comment management tool',
+      description:
+        'A product designed to protect the hearts of streamers, YouTubers, VTubers, and their fans, supporting a society where people are less likely to be broken by loneliness. It is designed to receive, filter, and display abusive or aggressive YouTube comments and help streamers analyze and manage their comments. Development is currently paused to prioritize the development and availability of Comment Mimamori Live.',
+      infoUrl: '../assets/pdf/comment-mimamori-introduction.pdf',
+      infoLabel: 'View introduction PDF',
+      videoLabel: 'Watch service video',
+      externalUrl: 'https://comment.kokoromimamori.na0aaooq.com/',
+      imageSrc: '../assets/img/products/youtube-comment-mimamori-thumb.png',
+      imageAlt: 'Admin screen image of Comment Mimamori'
+    }
+  };
+
+  for (const [file, expected] of Object.entries(expectedProducts)) {
+    const products = loadWindowArray(file, 'PRODUCT_ITEMS');
+    const analytics = products.filter((item) => item.id === id);
+    assert.deepEqual(JSON.parse(JSON.stringify(analytics)), [expected], file);
+  }
+});
+
+test('The first four published featured products stay in the same order on both Home pages', () => {
+  const themes = loadWindowArray('assets/data/product-themes.js', 'PRODUCT_THEMES');
+  const expected = [
+    'kotoba-mimamori',
+    'gazo-mimamori',
+    'na0AaooQ-portfolio-site',
+    'kotoba-uke-mimamori'
+  ];
+
+  for (const prefix of ['', 'en/']) {
+    const products = loadWindowArray('assets/data/' + prefix + 'products-data.js', 'PRODUCT_ITEMS');
+    const featured = getFilteredProductItems(products, '', themes)
+      .filter((item) => item.featured === true)
+      .slice(0, 4);
+    assert.deepEqual(
+      Array.from(featured, (item) => item.id),
+      expected
+    );
+  }
 });

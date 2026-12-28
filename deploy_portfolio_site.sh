@@ -38,6 +38,7 @@ if [ -d "${BASE_DIR}" ] ; then
     --exclude ".env" \
     --exclude ".gitignore" \
     --exclude "README.md" \
+    --exclude "AGENTS.md" \
     --exclude "${ENV_FILE}" \
     --exclude "aws/*" \
     --exclude "BACKUP/*" \
@@ -66,6 +67,7 @@ if [ -d "${BASE_DIR}" ] ; then
         --exclude ".env" \
         --exclude ".gitignore" \
         --exclude "README.md" \
+        --exclude "AGENTS.md" \
         --exclude "${ENV_FILE}" \
         --exclude "aws/*" \
         --exclude "BACKUP/*" \

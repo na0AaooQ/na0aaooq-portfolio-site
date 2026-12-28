@@ -269,6 +269,126 @@ test('English top page provides products and news previews in the Japanese top p
   );
 });
 
+test('Home pages embed the Kokoro Mimamori vision video after the mission cards', () => {
+  const pages = [
+    {
+      file: 'index.html',
+      title: '「こころみまもり」理念紹介動画',
+      description: '「こころみまもり」が目指す社会や、大切にしている想いをご紹介します。',
+      privacy:
+        '動画の埋め込みには、YouTubeのプライバシー強化モードを使用しています。動画プレーヤーの読み込み時には、再生前でもYouTubeに接続します。',
+      fallback: '動画が表示されない場合は、YouTubeで直接ご覧ください。'
+    },
+    {
+      file: 'en/index.html',
+      title: 'The Vision Behind Kokoro Mimamori',
+      description:
+        'This video introduces the society Kokoro Mimamori aims to help create and the values behind our work.',
+      privacy:
+        "This embedded video uses YouTube's privacy-enhanced mode. The player connects to YouTube when it loads, even before playback.",
+      subtitles:
+        "This video is narrated in Japanese. You can enable English subtitles using YouTube's captions and auto-translate features, when available.",
+      fallback: 'If the video does not appear, please watch it directly on YouTube.'
+    }
+  ];
+
+  for (const { file, title, description, privacy, subtitles, fallback } of pages) {
+    const html = readHtml(file);
+    const mission = html.match(/<section class="mission">[\s\S]*?<\/section>/);
+    assert.ok(mission, file);
+    assert.ok(
+      mission.index + mission[0].length < html.indexOf('<section class="products-preview">'),
+      file
+    );
+
+    const cardsAndVideo = mission[0].match(
+      /<div class="mission-cards">([\s\S]*?)<\/div>\s*<div class="mission-video">([\s\S]*?)<\/div>/
+    );
+    assert.ok(cardsAndVideo, file);
+    assert.equal((cardsAndVideo[1].match(/<\/article>/g) || []).length, 3, file);
+    assert.doesNotMatch(cardsAndVideo[1], /<iframe\b/, file);
+
+    const video = cardsAndVideo[2];
+    const [iframe] = video.match(/<iframe\b[^>]*>/g) || [];
+    assert.ok(iframe, file);
+    assert.equal(
+      getAttribute(iframe, 'src'),
+      'https://www.youtube-nocookie.com/embed/U7txfb8YN-4?origin=https%3A%2F%2Fportfolio.na0aaooq.com',
+      file
+    );
+    assert.equal(getAttribute(iframe, 'title'), title, file);
+    assert.equal(getAttribute(iframe, 'loading'), 'lazy', file);
+    assert.equal(getAttribute(iframe, 'referrerpolicy'), 'strict-origin-when-cross-origin', file);
+    assert.match(iframe, /\sallowfullscreen(?=[\s>])/, file);
+    assert.doesNotMatch(getAttribute(iframe, 'allow'), /\bautoplay\b/, file);
+    assert.ok(video.includes('<h3>' + title + '</h3>'), file);
+    assert.ok(video.includes('<p>' + description + '</p>'), file);
+    assert.ok(video.includes('<p>' + privacy + '</p>'), file);
+    if (subtitles) {
+      assert.ok(video.includes('<p>' + subtitles + '</p>'), file);
+    }
+    const link = video.match(/(<a\b[^>]*>)([^<]+)<\/a>/);
+    assert.ok(link, file);
+    assert.equal(getAttribute(link[1], 'href'), 'https://youtu.be/U7txfb8YN-4', file);
+    assert.equal(getAttribute(link[1], 'target'), '_blank', file);
+    assert.equal(getAttribute(link[1], 'rel'), 'noopener noreferrer', file);
+    assert.equal(link[2], fallback, file);
+  }
+});
+
+test('About pages use the agreed Kokoro Mimamori-kun introduction', () => {
+  const descriptions = {
+    'about.html': [
+      '「こころみまもりくん」は、人の心をそっと守る「盾」をイメージしたキャラクターです。',
+      'やさしさ、あたたかさ、かわいらしさ、素朴さを大切にしているキャラクターです。',
+      '誰かを責めるのではなく、少しでも安心して言葉と向き合えるよう、そっとお支えする「こころみまもり」の考え方を表しています。'
+    ],
+    'en/about.html': [
+      "Kokoro Mimamori-kun is inspired by a shield that gently protects people's hearts.",
+      'He embodies kindness, warmth, cuteness, and simplicity.',
+      'He reflects Kokoro Mimamori’s belief in gently supporting people as they engage with words with a little more peace of mind, rather than blaming anyone.'
+    ]
+  };
+
+  for (const [file, expected] of Object.entries(descriptions)) {
+    const content = readHtml(file).match(/<div class="kokoro-character-content">([\s\S]*?)<\/div>/);
+    assert.ok(content, file);
+    const paragraphs = Array.from(content[1].matchAll(/<p>([\s\S]*?)<\/p>/g), (match) =>
+      match[1].trim()
+    );
+    assert.deepEqual(paragraphs, expected, file);
+  }
+});
+
+test('Home, Products, and News pages load the localized data and Home styles at the update version', () => {
+  const version = '?v=20261228-portfolio-kokoro-update';
+
+  for (const prefix of ['', 'en/']) {
+    const assets = prefix ? '../assets/' : 'assets/';
+    const data = assets + 'data/' + prefix;
+    const home = readHtml(prefix + 'index.html');
+    const products = readHtml(prefix + 'products.html');
+    const news = readHtml(prefix + 'news.html');
+
+    for (const html of [home, products]) {
+      assert.deepEqual(
+        getAttributeValues(html, 'src').filter((src) => /\/products-data\.js(?:[?#]|$)/.test(src)),
+        [data + 'products-data.js' + version]
+      );
+    }
+    for (const html of [home, news]) {
+      assert.deepEqual(
+        getAttributeValues(html, 'src').filter((src) => /\/news-data\.js(?:[?#]|$)/.test(src)),
+        [data + 'news-data.js' + version]
+      );
+    }
+    assert.deepEqual(
+      getAttributeValues(home, 'href').filter((href) => /\/style\.css(?:[?#]|$)/.test(href)),
+      [assets + 'css/style.css' + version]
+    );
+  }
+});
+
 test('Products pages provide the Kokoro Mimamori explanation and inquiry path before the product list', () => {
   const japaneseProductsPage = readHtml('products.html');
   const englishProductsPage = readHtml('en/products.html');

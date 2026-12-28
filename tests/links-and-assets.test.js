@@ -163,6 +163,21 @@ test('404 page assets and navigation resolve consistently at any requested depth
   }
 });
 
+test('Both S3 sync commands exclude AGENTS.md from deployment', () => {
+  const script = fs.readFileSync(path.join(ROOT_DIR, 'deploy_portfolio_site.sh'), 'utf8');
+  const syncCommands = script
+    .replace(/\\\r?\n/g, ' ')
+    .split(/\r?\n/)
+    .filter((line) => /^\s*aws\s+s3\s+sync\s/.test(line));
+  assert.equal(syncCommands.length, 2);
+  const dryRuns = syncCommands.filter((line) => /\s--dryrun(?:\s|$)/.test(line));
+  assert.equal(dryRuns.length, 1);
+
+  for (const command of syncCommands) {
+    assert.match(command, /\s--exclude\s+"AGENTS\.md"(?:\s|$)/);
+  }
+});
+
 test('robots.txt and sitemap.xml exist', () => {
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'robots.txt')), 'robots.txt should exist');
   assert.ok(fs.existsSync(path.join(ROOT_DIR, 'sitemap.xml')), 'sitemap.xml should exist');

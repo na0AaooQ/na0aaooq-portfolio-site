@@ -490,6 +490,35 @@ section {
   gap: 20px;
 }
 
+.mission-video {
+  max-width: 640px;
+  margin: 32px auto 0;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+.mission-video h3 {
+  margin-bottom: 12px;
+  color: var(--text-strong);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.mission-video iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 200px;
+  margin: 0 0 12px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 16px;
+}
+
+.mission-video a {
+  text-decoration: underline;
+}
+
 .products-preview {
   background: var(--bg-soft);
 }

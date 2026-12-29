@@ -361,7 +361,7 @@ test('About pages use the agreed Kokoro Mimamori-kun introduction', () => {
 });
 
 test('Home, Products, and News pages load the localized data and Home styles at the update version', () => {
-  const version = '?v=20261228-portfolio-kokoro-update';
+  const version = '?v=20261229-portfolio-kokoro-update';
 
   for (const prefix of ['', 'en/']) {
     const assets = prefix ? '../assets/' : 'assets/';

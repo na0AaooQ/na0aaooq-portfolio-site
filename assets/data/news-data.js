@@ -1,10 +1,10 @@
 window.NEWS_ITEMS = [
     {
-        id: "20261228-portfolio-kokoro-update",
-        date: "2026-12-28",
+        id: "20261229-portfolio-kokoro-update",
+        date: "2026-12-29",
         title: "「こころみまもり」の理念紹介動画を追加し、プロダクト一覧を更新しました",
-        summary: "「こころみまもり」の目指す社会や理念をご紹介する動画を追加しました。あわせて、「こころみまもりくん」の紹介文を更新し、「プロダクト一覧」に「こめんとみまもり Live」のBETA版を追加しました。また、既存の「こめんとみまもり」の名称と紹介内容を更新しました。",
-        url: "/news.html#20261228-portfolio-kokoro-update",
+        summary: "「こころみまもり」の目指す社会や理念をご紹介する動画を追加しました。あわせて「こころみまもりくん」の紹介文を更新し、「プロダクト一覧」に「こめんとみまもり Live」BETA版を追加しました。また、既存の「こめんとみまもり」の名称と紹介内容を更新しました。",
+        url: "/news.html#20261229-portfolio-kokoro-update",
         relatedUrl: "products.html",
         relatedLabel: "プロダクト一覧ページを見る",
         published: true

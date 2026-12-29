@@ -261,10 +261,10 @@ test('English news data has required fields and local references', () => {
 });
 
 test('Japanese and English news data each contain the agreed Kokoro Mimamori update', () => {
-  const id = '20261228-portfolio-kokoro-update';
+  const id = '20261229-portfolio-kokoro-update';
   const common = {
     id,
-    date: '2026-12-28',
+    date: '2026-12-29',
     relatedUrl: 'products.html',
     published: true
   };
@@ -273,7 +273,7 @@ test('Japanese and English news data each contain the agreed Kokoro Mimamori upd
       ...common,
       title: '「こころみまもり」の理念紹介動画を追加し、プロダクト一覧を更新しました',
       summary:
-        '「こころみまもり」の目指す社会や理念をご紹介する動画を追加しました。あわせて、「こころみまもりくん」の紹介文を更新し、「プロダクト一覧」に「こめんとみまもり Live」のBETA版を追加しました。また、既存の「こめんとみまもり」の名称と紹介内容を更新しました。',
+        '「こころみまもり」の目指す社会や理念をご紹介する動画を追加しました。あわせて「こころみまもりくん」の紹介文を更新し、「プロダクト一覧」に「こめんとみまもり Live」BETA版を追加しました。また、既存の「こめんとみまもり」の名称と紹介内容を更新しました。',
       url: '/news.html#' + id,
       relatedLabel: 'プロダクト一覧ページを見る'
     },
@@ -282,7 +282,7 @@ test('Japanese and English news data each contain the agreed Kokoro Mimamori upd
       title:
         'Added a video introducing the vision of Kokoro Mimamori and updated the Products page',
       summary:
-        'We have added a video introducing the vision of Kokoro Mimamori and the society we aim to help create. We also updated the introduction to Kokoro Mimamori-kun, added the BETA version of Comment Mimamori Live to the Products page, and updated the name and description of the existing Comment Mimamori product.',
+        'We have added a video introducing the vision of Kokoro Mimamori and the society we aim to help create. We also updated the introduction to Kokoro Mimamori-kun, added the BETA Version of Comment Mimamori Live to the Products page, and updated the name and description of the existing Comment Mimamori product.',
       url: '/en/news.html#' + id,
       relatedLabel: 'View Products page'
     }
